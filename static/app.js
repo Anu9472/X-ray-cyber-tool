@@ -1,7 +1,46 @@
-const $=s=>document.querySelector(s),input=$('#fileInput'),choose=$('#chooseButton'),drop=$('#dropZone'),report=$('#report'),loading=$('#loading'),errorBox=$('#error');let timer;
-choose.addEventListener('click',()=>input.click());input.addEventListener('change',()=>input.files[0]&&analyze(input.files[0]));['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('dragging')}));['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('dragging')}));drop.addEventListener('drop',e=>e.dataTransfer.files[0]&&analyze(e.dataTransfer.files[0]));$('#again').addEventListener('click',reset);
-const text=(s,v)=>$(s).textContent=v;
-function progress(){let v=8,steps=['Reading the file header...','Comparing magic bytes...','Calculating SHA-256 fingerprint...','Building the risk report...'];text('#loadingPercent',v+'%');$('#loadingBar').style.width=v+'%';timer=setInterval(()=>{v=Math.min(v+Math.ceil(Math.random()*16),92);text('#loadingPercent',v+'%');text('#loadingStep',steps[Math.min(Math.floor(v/25),3)]);$('#loadingBar').style.width=v+'%'},280)}
-async function analyze(file){if(file.size>10485760){showError('This file is larger than 10 MB. Please choose a smaller file.');return}errorBox.classList.add('hidden');report.classList.add('hidden');drop.classList.add('hidden');loading.classList.remove('hidden');progress();const body=new FormData();body.append('file',file);try{const response=await fetch('/api/analyze',{method:'POST',body}),data=await response.json();if(!response.ok)throw new Error(data.error||'Analysis failed.');clearInterval(timer);text('#loadingPercent','100%');$('#loadingBar').style.width='100%';await new Promise(r=>setTimeout(r,350));display(data)}catch(e){clearInterval(timer);showError(e.message);drop.classList.remove('hidden')}finally{loading.classList.add('hidden')}}
-function display(d){const colors={low:'#b6f36b',caution:'#ffd166',high:'#ff8c5a',critical:'#ff5d64'},color=colors[d.risk_level]||colors.caution,summary=d.mismatch?'The filename and internal file format do not match.':d.risk_score===0?'The extension matches the detected file format.':'Review the findings before trusting this file.';text('#filename',d.filename);text('#score',d.risk_score);text('#claimed',d.stated_extension);text('#detected',d.detected_type);text('#size',bytes(d.size));text('#level',d.risk_level.toUpperCase());text('#magic',d.magic_hex);text('#hash',d.sha256);text('#privacy','✓ '+d.privacy);text('#resultSummary',summary);text('#resultIcon',d.risk_score>=50?'!':'✓');text('#findingCount',`${d.warnings.length} FINDING${d.warnings.length===1?'':'S'}`);$('#level').className='badge '+d.risk_level;$('#riskDial').style.setProperty('--score-angle',d.risk_score*3.6+'deg');$('#riskDial').style.setProperty('--risk-color',color);report.style.setProperty('--risk-color',color);$('#warnings').replaceChildren(...d.warnings.map(w=>{const li=document.createElement('li');li.textContent=w;return li}));report.classList.remove('hidden');report.scrollIntoView({behavior:'smooth',block:'start'})}
-function reset(){report.classList.add('hidden');errorBox.classList.add('hidden');drop.classList.remove('hidden');input.value='';drop.scrollIntoView({behavior:'smooth',block:'center'})}function showError(m){errorBox.textContent=m;errorBox.classList.remove('hidden')}function bytes(n){return n<1024?`${n} bytes`:n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(2)} MB`}
+const input = document.querySelector('#fileInput');
+const choose = document.querySelector('#chooseButton');
+const drop = document.querySelector('#dropZone');
+const report = document.querySelector('#report');
+const loading = document.querySelector('#loading');
+const errorBox = document.querySelector('#error');
+
+choose.addEventListener('click', () => input.click());
+input.addEventListener('change', () => input.files[0] && analyze(input.files[0]));
+['dragenter', 'dragover'].forEach(name => drop.addEventListener(name, event => {
+  event.preventDefault(); drop.classList.add('dragging');
+}));
+['dragleave', 'drop'].forEach(name => drop.addEventListener(name, event => {
+  event.preventDefault(); drop.classList.remove('dragging');
+}));
+drop.addEventListener('drop', event => event.dataTransfer.files[0] && analyze(event.dataTransfer.files[0]));
+document.querySelector('#again').addEventListener('click', () => {
+  report.classList.add('hidden'); drop.classList.remove('hidden'); input.value = '';
+});
+
+const setText = (selector, value) => document.querySelector(selector).textContent = value;
+
+async function analyze(file) {
+  errorBox.classList.add('hidden'); report.classList.add('hidden'); loading.classList.remove('hidden');
+  const body = new FormData(); body.append('file', file);
+  try {
+    const response = await fetch('/api/analyze', {method: 'POST', body});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Analysis failed.');
+    setText('#filename', data.filename); setText('#score', data.risk_score);
+    setText('#claimed', data.stated_extension); setText('#detected', data.detected_type);
+    setText('#size', new Intl.NumberFormat().format(data.size) + ' bytes');
+    setText('#level', data.risk_level.toUpperCase()); setText('#magic', data.magic_hex);
+    setText('#hash', data.sha256); setText('#privacy', '✓ ' + data.privacy);
+    document.querySelector('#level').className = 'badge ' + data.risk_level;
+    document.querySelector('#riskbar').style.width = data.risk_score + '%';
+    document.querySelector('#warnings').innerHTML = data.warnings.map(w => `<li>${escapeHtml(w)}</li>`).join('');
+    drop.classList.add('hidden'); report.classList.remove('hidden');
+  } catch (error) {
+    errorBox.textContent = error.message; errorBox.classList.remove('hidden');
+  } finally { loading.classList.add('hidden'); }
+}
+
+function escapeHtml(value) {
+  const el = document.createElement('div'); el.textContent = value; return el.innerHTML;
+}

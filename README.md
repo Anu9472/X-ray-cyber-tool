@@ -4,19 +4,6 @@ File X-Ray is a defensive cybersecurity portfolio project. It reads a file's lea
 
 It analyzes uploads in memory and does not save them. It is an educational triage tool, not a replacement for antivirus software or a sandbox.
 
-## What was used
-
-- **Python:** contains the file-analysis logic.
-- **Flask:** connects the Python analyzer to the web page and returns the result as JSON.
-- **HTML:** gives the application its page structure and accessible labels.
-- **CSS:** creates the responsive digital-forensics design, scanner animation, risk dial, cards, and mobile layout.
-- **JavaScript:** handles drag and drop, sends the file to Flask, animates the progress display, and fills the result report.
-- **`hashlib`:** calculates the SHA-256 fingerprint using Python's standard library.
-- **`pathlib`:** safely reads filename extensions without executing the file.
-- **Magic bytes:** known byte patterns such as `%PDF-` for PDF, `89 50 4E 47` for PNG, and `4D 5A` for a Windows executable.
-
-No database is required. The selected file is held in memory only while it is being analyzed.
-
 ## Run it
 
 Requires Python 3.10 or newer.
@@ -48,35 +35,6 @@ Upload `safe-demo.pdf`, then `disguised-demo.pdf`. Do not download real malware 
 - **Magic:** the first 16 bytes shown as hexadecimal evidence.
 - **SHA-256:** a stable fingerprint useful for comparing files.
 - **Risk:** a transparent heuristic score based on mismatches, executable content, risky extensions, and deceptive double extensions.
-
-## How the risk score works
-
-The score is explainable rather than random:
-
-- Extension and detected format do not match: **+55**
-- Misleading double extension such as `.jpg.exe`: **+35**
-- Filename ends with an executable or script extension: **+25**
-- Executable content is disguised with another extension: **+25**
-- Format is unknown to the built-in signature list: **+15**
-- Filename has no extension: **+10**
-
-The final score is limited to 100. `0-19` is low, `20-49` is caution, `50-74` is high, and `75-100` is critical.
-
-## How to use the interface
-
-1. Open the page and select **Inspect a file** or scroll to the live analyzer.
-2. Drag a file into the scan area or select **Choose a file**.
-3. Wait while File X-Ray reads the header, compares signatures, and calculates the hash.
-4. Read **Filename claims** and **Bytes reveal**. A difference between them is suspicious.
-5. Review the risk score and every security finding.
-6. Use the SHA-256 value when you need to compare the exact file with another copy.
-7. Select **Scan another file** to reset the analyzer.
-
-File X-Ray never opens the uploaded file. However, a low score is not proof that a file is harmless. Use trusted antivirus software for a deeper check.
-
-## Interface design
-
-The interface uses a dark digital-forensics laboratory style instead of a generic dashboard. Lime shows safe actions and active system status, cyan represents technical evidence, and orange/red highlight suspicious results. The animated X-ray beam visually explains the idea of looking inside a file. The page also includes a four-step explanation, a double-extension example, plain-language safety notes, keyboard-friendly controls, responsive phone/tablet layouts, and reduced-motion support.
 
 ## Test it
 
