@@ -1,55 +1,10 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>File X-Ray - Magic Byte Analyzer</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <main class="shell">
-    <header>
-      <div class="brand"><span class="pulse"></span> FILE X-RAY <span class="version">v1.0</span></div>
-      <h1>See what a file <em>really</em> is.</h1>
-      <p>Compare a file's visible extension with its binary signature. Detect disguised executables, misleading double extensions, and unknown formats without saving the upload.</p>
-    </header>
-
-    <section class="scanner" id="dropZone">
-      <div class="scanline"></div>
-      <div class="icon">⌁</div>
-      <h2>Drop a file for inspection</h2>
-      <p>or choose one from your computer - maximum 10 MB</p>
-      <input id="fileInput" type="file" hidden>
-      <button id="chooseButton">Choose file</button>
-      <small>Analysis uses magic bytes and SHA-256. It is not an antivirus scan.</small>
-    </section>
-
-    <section class="loading hidden" id="loading"><span></span> Reading signature and calculating hash...</section>
-    <section class="error hidden" id="error"></section>
-
-    <section class="report hidden" id="report">
-      <div class="report-head">
-        <div><span class="eyebrow">ANALYSIS COMPLETE</span><h2 id="filename"></h2></div>
-        <div class="score"><strong id="score">0</strong><span>/100<br>RISK</span></div>
-      </div>
-      <div class="riskbar"><i id="riskbar"></i></div>
-      <div class="grid">
-        <article><span>Claimed type</span><strong id="claimed"></strong></article>
-        <article><span>Detected type</span><strong id="detected"></strong></article>
-        <article><span>File size</span><strong id="size"></strong></article>
-        <article><span>Risk level</span><strong id="level" class="badge"></strong></article>
-      </div>
-      <div class="terminal">
-        <div class="dots">● ● ● <span>signature evidence</span></div>
-        <p><b>MAGIC</b> <code id="magic"></code></p>
-        <p><b>SHA-256</b> <code id="hash"></code></p>
-      </div>
-      <div class="findings"><h3>Security findings</h3><ul id="warnings"></ul></div>
-      <p class="privacy" id="privacy"></p>
-      <button class="secondary" id="again">Analyze another file</button>
-    </section>
-  </main>
-  <footer>Educational defensive-security tool - never open a suspicious file just because this report shows low risk.</footer>
-  <script src="{{ url_for('static', filename='app.js') }}"></script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="File X-Ray compares file extensions with binary signatures to expose disguised files."><title>File X-Ray | Digital File Forensics</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><div class="noise" aria-hidden="true"></div><nav class="nav wrap"><a class="logo" href="#top"><span class="logo-mark">FX</span><span>FILE X-RAY<small>Digital forensics</small></span></a><div class="nav-links"><a href="#how">How it works</a><a href="#learn">What it checks</a><a class="nav-cta" href="#scanner">Analyze file</a></div></nav>
+<main id="top"><section class="hero wrap"><div class="hero-copy"><div class="status-pill"><i></i> LOCAL ANALYSIS ENGINE ONLINE</div><h1>A filename can lie.<br><span>Its bytes cannot.</span></h1><p class="hero-text">Reveal a file's real identity before you trust it. File X-Ray compares the visible extension with the hidden binary signature and explains every warning in plain language.</p><div class="hero-actions"><a class="button primary" href="#scanner">Inspect a file</a><a class="text-link" href="#how">See how it works</a></div><div class="trust-row"><span><b>✓</b> Never executed</span><span><b>✓</b> Never saved</span><span><b>✓</b> 10 MB limit</span></div></div>
+<div class="hero-visual" aria-label="A file being digitally inspected"><div class="orbit one"></div><div class="orbit two"></div><div class="file-card"><div class="file-fold"></div><span class="file-label">invoice.pdf</span><strong>4D 5A</strong><small>TRUE TYPE: EXECUTABLE</small><div class="byte-lines"><i></i><i></i><i></i><i></i></div></div><div class="scan-beam"></div><div class="alert-tag">EXTENSION MISMATCH</div><div class="data-tag tag-one">SHA-256<br><b>A8F2...C91D</b></div><div class="data-tag tag-two">RISK SCORE<br><b>100 / 100</b></div></div></section>
+<section class="analyzer wrap" id="scanner"><div class="section-heading"><div><span class="kicker">LIVE ANALYZER</span><h2>Place a file under the X-Ray</h2></div><p>Your file is read temporarily in memory. It is never opened, executed, or stored.</p></div><div class="drop-zone" id="dropZone"><input id="fileInput" type="file" hidden><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div class="drop-icon"><svg viewBox="0 0 64 64"><path d="M12 43v7a5 5 0 0 0 5 5h30a5 5 0 0 0 5-5v-7M32 9v34m-12-12 12 12 12-12"/></svg></div><h3>Drop your file here</h3><p>or select one from your computer</p><button class="button primary" id="chooseButton" type="button">Choose a file</button><div class="supported"><span>PDF</span><span>PNG</span><span>JPG</span><span>ZIP</span><span>EXE</span><span>+ MORE</span></div></div>
+<div class="loading hidden" id="loading" aria-live="polite"><div class="loading-top"><span>ANALYSIS IN PROGRESS</span><b id="loadingPercent">0%</b></div><div class="loading-track"><i id="loadingBar"></i></div><p id="loadingStep">Reading the file header...</p></div><div class="error hidden" id="error" role="alert"></div>
+<section class="report hidden" id="report" aria-live="polite"><div class="report-top"><div class="file-identity"><span class="result-icon" id="resultIcon">!</span><div><span class="kicker">SCAN COMPLETE</span><h2 id="filename"></h2><p id="resultSummary"></p></div></div><div class="risk-dial" id="riskDial"><strong id="score">0</strong><span>RISK<br>SCORE</span></div></div><div class="result-grid"><article><span>Filename claims</span><strong id="claimed"></strong><small>Based on the last extension</small></article><article><span>Bytes reveal</span><strong id="detected"></strong><small>Based on the binary signature</small></article><article><span>File size</span><strong id="size"></strong><small>Maximum accepted: 10 MB</small></article><article><span>Risk level</span><strong id="level" class="badge"></strong><small>Calculated from visible evidence</small></article></div><div class="evidence-layout"><div class="evidence-card"><div class="card-title"><span>FORENSIC EVIDENCE</span><i>READ ONLY</i></div><div class="evidence-row"><b>MAGIC BYTES</b><code id="magic"></code></div><div class="evidence-row"><b>SHA-256</b><code id="hash"></code></div></div><div class="findings-card"><div class="card-title"><span>SECURITY FINDINGS</span><i id="findingCount"></i></div><ul id="warnings"></ul></div></div><div class="privacy-line"><span id="privacy"></span><button class="button secondary" id="again" type="button">Scan another file</button></div></section></section>
+<section class="how wrap" id="how"><div class="section-heading centered"><div><span class="kicker">THE PROCESS</span><h2>Four checks. One clear answer.</h2></div><p>No cybersecurity knowledge is needed to understand the result.</p></div><div class="steps"><article><span>01</span><div class="step-icon">⌁</div><h3>Read</h3><p>File X-Ray safely reads only the uploaded bytes. It does not run the file.</p></article><article><span>02</span><div class="step-icon">⌘</div><h3>Identify</h3><p>Known “magic bytes” reveal the actual format hidden inside the file.</p></article><article><span>03</span><div class="step-icon">≠</div><h3>Compare</h3><p>The detected format is compared with the extension shown in the filename.</p></article><article><span>04</span><div class="step-icon">◎</div><h3>Explain</h3><p>A risk score, fingerprint, and plain-language findings make the evidence clear.</p></article></div></section>
+<section class="learn wrap" id="learn"><div class="learn-copy"><span class="kicker">WHY IT MATTERS</span><h2>The double-extension trick</h2><p>Attackers may name a file <code>photo.jpg.exe</code>. If a computer hides known extensions, the victim may see only <code>photo.jpg</code> and believe it is an image.</p><p>File X-Ray examines both the full filename and the file's internal signature, making this simple disguise easier to spot.</p></div><div class="comparison"><div class="compare-head"><span>WHAT YOU SEE</span><span>WHAT X-RAY SEES</span></div><div class="compare-file"><div class="fake-file">JPG<small>photo.jpg</small></div><div class="versus">VS</div><div class="real-file">MZ<small>Windows executable</small></div></div><div class="warning-banner">⚠ Treat extension mismatches as suspicious</div></div></section>
+<section class="limits wrap"><div><span class="kicker">IMPORTANT</span><h2>A first check—not a final verdict.</h2></div><p>File X-Ray can expose common disguises, but it is not antivirus software. A matching extension does not prove a file is safe. Suspicious files should also be checked with trusted antivirus software or inside a controlled security sandbox.</p></section></main><footer><div class="wrap"><a class="logo" href="#top"><span class="logo-mark">FX</span><span>FILE X-RAY<small>Educational security project</small></span></a><p>Built for defensive learning. Analyze responsibly.</p></div></footer><script src="{{ url_for('static', filename='app.js') }}"></script></body></html>
