@@ -1,0 +1,14 @@
+MZ
+SAFE FILE X-RAY DOUBLE-EXTENSION TEST
+
+This is harmless plain text and cannot execute.
+The filename intentionally uses .jpg.exe to demonstrate how a dangerous-looking
+final extension can be hidden behind an image extension.
+
+Expected result:
+- Filename claims: .exe
+- Bytes reveal: Windows executable
+- Risk score: 60
+- Risk level: HIGH
+- Finding: deceptive double extension
+- Finding: executable extension

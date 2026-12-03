@@ -1,0 +1,14 @@
+MZ
+SAFE FILE X-RAY CRITICAL TEST
+
+This is harmless plain text. It is NOT a program and contains no malware.
+It is intentionally named as a PDF while starting with the MZ signature used
+by Windows executable files.
+
+Expected result:
+- Filename claims: .pdf
+- Bytes reveal: Windows executable
+- Risk score: 80
+- Risk level: CRITICAL
+- Finding: extension mismatch
+- Finding: executable content disguised by another extension
