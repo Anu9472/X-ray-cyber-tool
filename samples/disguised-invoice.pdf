@@ -1,0 +1,13 @@
+MZ
+FILE X-RAY SAFE DEMONSTRATION FILE
+
+This is plain text and contains no executable program or malware.
+It intentionally starts with the letters MZ while its filename ends in .pdf.
+
+Expected File X-Ray result:
+- Filename claims: .pdf
+- Bytes reveal: Windows executable
+- Extension mismatch: detected
+- Risk level: critical
+
+Purpose: demonstrate that a filename extension can disagree with the file signature.
