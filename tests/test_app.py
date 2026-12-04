@@ -27,3 +27,9 @@ def test_api_upload():
     response = client.post("/api/analyze", data={"file": (io.BytesIO(b"\x89PNG\r\n\x1a\nabc"), "image.png")})
     assert response.status_code == 200
     assert response.get_json()["detected_type"] == "PNG image"
+
+
+def test_health_endpoint():
+    response = app.test_client().get("/api/health")
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ready"}

@@ -23,8 +23,10 @@ const setText = (selector, value) => document.querySelector(selector).textConten
 async function analyze(file) {
   errorBox.classList.add('hidden'); report.classList.add('hidden'); loading.classList.remove('hidden');
   const body = new FormData(); body.append('file', file);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
   try {
-    const response = await fetch('/api/analyze', {method: 'POST', body});
+    const response = await fetch('/api/analyze', {method: 'POST', body, signal: controller.signal});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Analysis failed.');
     setText('#filename', data.filename); setText('#score', data.risk_score);
@@ -37,8 +39,14 @@ async function analyze(file) {
     document.querySelector('#warnings').innerHTML = data.warnings.map(w => `<li>${escapeHtml(w)}</li>`).join('');
     drop.classList.add('hidden'); report.classList.remove('hidden');
   } catch (error) {
-    errorBox.textContent = error.message; errorBox.classList.remove('hidden');
-  } finally { loading.classList.add('hidden'); }
+    errorBox.textContent = error.name === 'AbortError'
+      ? 'The analyzer is not responding. Start python app.py in the VS Code terminal, then refresh this page.'
+      : 'Cannot reach the analyzer. Make sure python app.py is running, then try again.';
+    errorBox.classList.remove('hidden');
+  } finally {
+    clearTimeout(timeout);
+    loading.classList.add('hidden');
+  }
 }
 
 function escapeHtml(value) {

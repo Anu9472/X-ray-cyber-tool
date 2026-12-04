@@ -103,6 +103,11 @@ def index():
     return render_template("index.html")
 
 
+@app.get("/api/health")
+def health():
+    return jsonify({"status": "ready"})
+
+
 @app.post("/api/analyze")
 def analyze():
     upload = request.files.get("file")
@@ -120,4 +125,5 @@ def too_large(_error):
 
 
 if __name__ == "__main__":
-    app.run(host=os.getenv("HOST", "127.0.0.1"), port=int(os.getenv("PORT", "5000")), debug=False)
+    # Port 5000 is commonly occupied by AirPlay Receiver on macOS.
+    app.run(host=os.getenv("HOST", "127.0.0.1"), port=int(os.getenv("PORT", "5050")), debug=False)

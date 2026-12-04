@@ -15,7 +15,22 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open <http://127.0.0.1:5000>, then drag in a file or click **Choose file**.
+Open <http://127.0.0.1:5050>, then drag in a file or click **Choose file**.
+
+File X-Ray uses port `5050` because macOS AirPlay Receiver can occupy port `5000` and return a misleading `403` error.
+
+Keep the terminal running while using the tool. Closing it or pressing `Ctrl+C` stops the local analysis server.
+
+## If the page does not load
+
+Run this again inside the project folder:
+
+```bash
+source .venv/bin/activate       # Windows: .venv\Scripts\activate
+python app.py
+```
+
+Then refresh <http://127.0.0.1:5050>. The interface now stops waiting after 15 seconds and displays a clear message if the backend is unavailable.
 
 ## Safe demo
 
