@@ -8,6 +8,15 @@ It analyzes uploads in memory and does not save them. It is an educational triag
 
 Requires Python 3.10 or newer.
 
+### Easiest method
+
+- **macOS:** double-click `start_file_xray.command`.
+- **Windows:** double-click `start_file_xray.bat`.
+
+The launcher creates the virtual environment when necessary, installs missing requirements, starts the server, and opens the correct browser address. Keep the launcher terminal window open while using File X-Ray.
+
+### Manual method
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate       # Windows: .venv\Scripts\activate
