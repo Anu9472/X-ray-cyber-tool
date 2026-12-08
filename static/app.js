@@ -1,54 +1,8 @@
-const input = document.querySelector('#fileInput');
-const choose = document.querySelector('#chooseButton');
-const drop = document.querySelector('#dropZone');
-const report = document.querySelector('#report');
-const loading = document.querySelector('#loading');
-const errorBox = document.querySelector('#error');
-
-choose.addEventListener('click', () => input.click());
-input.addEventListener('change', () => input.files[0] && analyze(input.files[0]));
-['dragenter', 'dragover'].forEach(name => drop.addEventListener(name, event => {
-  event.preventDefault(); drop.classList.add('dragging');
-}));
-['dragleave', 'drop'].forEach(name => drop.addEventListener(name, event => {
-  event.preventDefault(); drop.classList.remove('dragging');
-}));
-drop.addEventListener('drop', event => event.dataTransfer.files[0] && analyze(event.dataTransfer.files[0]));
-document.querySelector('#again').addEventListener('click', () => {
-  report.classList.add('hidden'); drop.classList.remove('hidden'); input.value = '';
-});
-
-const setText = (selector, value) => document.querySelector(selector).textContent = value;
-
-async function analyze(file) {
-  errorBox.classList.add('hidden'); report.classList.add('hidden'); loading.classList.remove('hidden');
-  const body = new FormData(); body.append('file', file);
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
-  try {
-    const response = await fetch('/api/analyze', {method: 'POST', body, signal: controller.signal});
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Analysis failed.');
-    setText('#filename', data.filename); setText('#score', data.risk_score);
-    setText('#claimed', data.stated_extension); setText('#detected', data.detected_type);
-    setText('#size', new Intl.NumberFormat().format(data.size) + ' bytes');
-    setText('#level', data.risk_level.toUpperCase()); setText('#magic', data.magic_hex);
-    setText('#hash', data.sha256); setText('#privacy', '✓ ' + data.privacy);
-    document.querySelector('#level').className = 'badge ' + data.risk_level;
-    document.querySelector('#riskbar').style.width = data.risk_score + '%';
-    document.querySelector('#warnings').innerHTML = data.warnings.map(w => `<li>${escapeHtml(w)}</li>`).join('');
-    drop.classList.add('hidden'); report.classList.remove('hidden');
-  } catch (error) {
-    errorBox.textContent = error.name === 'AbortError'
-      ? 'The analyzer is not responding. Start python app.py in the VS Code terminal, then refresh this page.'
-      : 'Cannot reach the analyzer. Make sure python app.py is running, then try again.';
-    errorBox.classList.remove('hidden');
-  } finally {
-    clearTimeout(timeout);
-    loading.classList.add('hidden');
-  }
-}
-
-function escapeHtml(value) {
-  const el = document.createElement('div'); el.textContent = value; return el.innerHTML;
-}
+const input=document.querySelector('#fileInput'),choose=document.querySelector('#chooseButton'),drop=document.querySelector('#dropZone'),report=document.querySelector('#report'),loading=document.querySelector('#loading'),errorBox=document.querySelector('#error');
+const signatures=[['Windows executable',['exe','dll','scr','com'],[0x4d,0x5a],'critical'],['PDF document',['pdf'],[0x25,0x50,0x44,0x46,0x2d],'medium'],['PNG image',['png'],[0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a],'medium'],['JPEG image',['jpg','jpeg'],[0xff,0xd8,0xff],'medium'],['GIF image',['gif'],[0x47,0x49,0x46,0x38],'medium'],['ZIP archive / Office package',['zip','docx','xlsx','pptx','jar','apk'],[0x50,0x4b,0x03,0x04],'medium'],['RAR archive',['rar'],[0x52,0x61,0x72,0x21,0x1a,0x07],'medium'],['7-Zip archive',['7z'],[0x37,0x7a,0xbc,0xaf,0x27,0x1c],'medium'],['GZIP archive',['gz','tgz'],[0x1f,0x8b],'medium'],['ELF executable',['elf','bin','so'],[0x7f,0x45,0x4c,0x46],'critical'],['Windows shortcut',['lnk'],[0x4c,0,0,0,1,0x14,2,0],'high']];
+const risky=new Set(['exe','dll','scr','com','bat','cmd','ps1','js','vbs','jar','msi','lnk']),decoys=new Set(['pdf','png','jpg','jpeg','gif','txt','doc','docx','xls','xlsx']);
+choose.addEventListener('click',()=>input.click());input.addEventListener('change',()=>input.files[0]&&analyze(input.files[0]));['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('dragging')}));['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('dragging')}));drop.addEventListener('drop',e=>e.dataTransfer.files[0]&&analyze(e.dataTransfer.files[0]));document.querySelector('#again').addEventListener('click',()=>{report.classList.add('hidden');drop.classList.remove('hidden');input.value=''});
+const text=(s,v)=>document.querySelector(s).textContent=v,extensions=n=>n.split('/').pop().split('.').slice(1).map(v=>v.toLowerCase()).filter(Boolean),matches=(b,m)=>m.every((v,i)=>b[i]===v),hex=b=>Array.from(b).map(v=>v.toString(16).padStart(2,'0').toUpperCase()).join(' ');
+async function analyze(file){errorBox.classList.add('hidden');report.classList.add('hidden');loading.classList.remove('hidden');if(file.size>10*1024*1024){showError('File exceeds the 10 MB demonstration limit.');return}try{const buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer),detected=signatures.find(s=>matches(bytes,s[2])),exts=extensions(file.name),stated=exts.at(-1)||'',warnings=[];let score=0;const mismatch=Boolean(detected&&stated&&!detected[1].includes(stated));if(mismatch){score+=55;warnings.push(`Extension .${stated} does not match the detected ${detected[0]} format.`)}if(exts.length>=2&&decoys.has(exts.at(-2))&&risky.has(stated)){score+=35;warnings.push(`Deceptive double extension detected: .${exts.at(-2)}.${stated}.`)}if(risky.has(stated)){score+=25;warnings.push(`The .${stated} extension can execute code and should be handled cautiously.`)}if(detected&&detected[3]==='critical'&&!detected[1].includes(stated)){score+=25;warnings.push(`File content is executable (${detected[0]}) despite its displayed name.`)}if(!detected){score+=15;warnings.push('The file type is unknown to the built-in signature database.')}if(!stated){score+=10;warnings.push('The filename has no extension.')}score=Math.min(score,100);if(!warnings.length)warnings.push('No obvious extension/signature mismatch was found.');const digest=await crypto.subtle.digest('SHA-256',buffer),level=score>=75?'critical':score>=50?'high':score>=20?'caution':'low';display({filename:file.name,size:file.size,sha256:hex(new Uint8Array(digest)).replaceAll(' ','').toLowerCase(),stated_extension:stated?`.${stated}`:'None',detected_type:detected?detected[0]:'Unknown',magic_hex:bytes.length?hex(bytes.slice(0,16)):'Empty file',risk_score:score,risk_level:level,warnings,privacy:'Analyzed entirely in your browser; the file was not uploaded or saved.'})}catch(e){showError('This browser could not analyze the file. Try a current version of Chrome, Edge, Firefox, or Safari.')}finally{loading.classList.add('hidden')}}
+function display(d){text('#filename',d.filename);text('#score',d.risk_score);text('#claimed',d.stated_extension);text('#detected',d.detected_type);text('#size',new Intl.NumberFormat().format(d.size)+' bytes');text('#level',d.risk_level.toUpperCase());text('#magic',d.magic_hex);text('#hash',d.sha256);text('#privacy','✓ '+d.privacy);document.querySelector('#level').className='badge '+d.risk_level;document.querySelector('#riskbar').style.width=d.risk_score+'%';document.querySelector('#warnings').replaceChildren(...d.warnings.map(w=>{const li=document.createElement('li');li.textContent=w;return li}));drop.classList.add('hidden');report.classList.remove('hidden')}
+function showError(m){errorBox.textContent=m;errorBox.classList.remove('hidden');loading.classList.add('hidden')}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File X-Ray - Magic Byte Analyzer</title>
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><span class="pulse"></span> FILE X-RAY <span class="version">v1.0</span></div>
+      <h1>See what a file <em>really</em> is.</h1>
+      <p>Compare a file's visible extension with its binary signature. Detect disguised executables, misleading double extensions, and unknown formats without saving the upload.</p>
+    </header>
+
+    <section class="scanner" id="dropZone">
+      <div class="scanline"></div>
+      <div class="icon">⌁</div>
+      <h2>Drop a file for inspection</h2>
+      <p>or choose one from your computer - maximum 10 MB</p>
+      <input id="fileInput" type="file" hidden>
+      <button id="chooseButton">Choose file</button>
+      <small>Analysis uses magic bytes and SHA-256. It is not an antivirus scan.</small>
+    </section>
+
+    <section class="loading hidden" id="loading"><span></span> Reading signature and calculating hash...</section>
+    <section class="error hidden" id="error"></section>
+
+    <section class="report hidden" id="report">
+      <div class="report-head">
+        <div><span class="eyebrow">ANALYSIS COMPLETE</span><h2 id="filename"></h2></div>
+        <div class="score"><strong id="score">0</strong><span>/100<br>RISK</span></div>
+      </div>
+      <div class="riskbar"><i id="riskbar"></i></div>
+      <div class="grid">
+        <article><span>Claimed type</span><strong id="claimed"></strong></article>
+        <article><span>Detected type</span><strong id="detected"></strong></article>
+        <article><span>File size</span><strong id="size"></strong></article>
+        <article><span>Risk level</span><strong id="level" class="badge"></strong></article>
+      </div>
+      <div class="terminal">
+        <div class="dots">● ● ● <span>signature evidence</span></div>
+        <p><b>MAGIC</b> <code id="magic"></code></p>
+        <p><b>SHA-256</b> <code id="hash"></code></p>
+      </div>
+      <div class="findings"><h3>Security findings</h3><ul id="warnings"></ul></div>
+      <p class="privacy" id="privacy"></p>
+      <button class="secondary" id="again">Analyze another file</button>
+    </section>
+  </main>
+  <footer>Educational defensive-security tool - never open a suspicious file just because this report shows low risk.</footer>
+  <script src="static/app.js"></script>
+</body>
+</html>

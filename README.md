@@ -2,7 +2,7 @@
 
 File X-Ray is a defensive cybersecurity portfolio project. It reads a file's leading bytes (its binary signature), compares the detected format with the visible filename extension, identifies deceptive double extensions, calculates SHA-256, and produces a simple risk report.
 
-It analyzes uploads in memory and does not save them. It is an educational triage tool, not a replacement for antivirus software or a sandbox.
+It analyzes files entirely inside the browser and does not upload, execute, or save them. It is an educational triage tool, not a replacement for antivirus software or a sandbox.
 
 ## Run it
 
